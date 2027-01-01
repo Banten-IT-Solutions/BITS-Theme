@@ -31,8 +31,7 @@ jobs:
       - name: ⚙️ Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 24
-          cache: npm
+          node-version: 26
 
       - name: ♻️ Cache apk-tools
         id: apktools-cache
@@ -61,14 +60,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: 📦 Install
-        run: npm ci
+      - name: 📦 Install semantic-release (ephemeral)
+        run: |
+          npm install --no-save --no-package-lock \
+            semantic-release@26.0.2 \
+            @semantic-release/changelog@8.0.0 \
+            @semantic-release/commit-analyzer@14.0.0 \
+            @semantic-release/exec@8.0.0 \
+            @semantic-release/git@12.0.0 \
+            @semantic-release/github@13.0.0 \
+            @semantic-release/release-notes-generator@15.0.1
 
       - name: 🚀 Semantic Release
         id: semantic
         run: |
           prev="$(git describe --tags --abbrev=0 2>/dev/null || true)"
-          npx semantic-release
+          npx --no-install semantic-release
           new="$(git describe --tags --abbrev=0 2>/dev/null || true)"
           if [ -n "$new" ] && [ "$prev" != "$new" ]; then
             echo "released=true" >> "$GITHUB_OUTPUT"
